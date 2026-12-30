@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Girma Tesfaye Construction | Roads, Buildings & Greenery in Ethiopia</title>
+
+  <!-- Google Fonts: Space Grotesk (Headings), Inter (Body), Noto Sans Ethiopic (Amharic) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            slatearch: '#162820',
+            slatearchLight: '#1F3A2E',
+            terracotta: '#C86D3B',
+            terracottaHover: '#B25C2D',
+            amberSafety: '#D9822B',
+            highland: '#2E5A44',
+            highlandLight: '#5C8D4A',
+            offwhite: '#F7F8F5',
+            hairline: '#E3E7E1',
+          },
+          fontFamily: {
+            display: ['"Space Grotesk"', '"Noto Sans Ethiopic"', 'sans-serif'],
+            sans: ['"Inter"', '"Noto Sans Ethiopic"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Three.js for Interactive 3D Architectural Canvas -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    :root {
+      --slate: #1E242B;
+      --terracotta: #C86D3B;
+      --highland: #2E5A44;
+      --offwhite: #F8F9FA;
+    }
+
+    body {
+      background-color: var(--offwhite);
+      color: var(--slate);
+      font-family: 'Inter', 'Noto Sans Ethiopic', sans-serif;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Space Grotesk', 'Noto Sans Ethiopic', sans-serif;
+    }
+
+    /* Architectural Blueprint Grid Overlay */
+    .blueprint-grid {
+      background-image:
+        linear-gradient(to right, rgba(30, 36, 43, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 36, 43, 0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    .blueprint-grid-dark {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* 3D Hero Canvas */
+    #hero-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+    }
+
+    /* Subtle Page Transition */
+    .page-view {
+      display: none;
+      animation: fadeIn 0.35s ease forwards;
+    }
+    .page-view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Before / After Slider */
+    .ba-container {
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+    .ba-before {
+      position: absolute;
+      inset: 0;
+      width: 50%;
+      overflow: hidden;
+    }
+    .ba-handle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: #FFFFFF;
+      transform: translateX(-50%);
+      cursor: ew-resize;
+      z-index: 20;
+    }
+    .ba-handle::after {
+      content: '↔';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 40px;
+      height: 40px;
+      background: #C86D3B;
+      color: #FFFFFF;
+      border: 2px solid #FFFFFF;
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+    }
+
+    /* Card Hover Lift */
+    .arch-card {
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .arch-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 30px -12px rgba(30, 36, 43, 0.14);
+      border-color: #C86D3B;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F8F9FA;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1E242B;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #C86D3B;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-terracotta selection:text-white">
+
+  <!-- TOP UTILITY BAR (B2B/B2G Credibility + Quick Contact) -->
+  <div class="bg-slatearch text-gray-300 text-xs border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between">
+      <div class="flex items-center space-x-4">
+        <span class="flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 bg-highlandLight inline-block"></span>
+          <span data-i18n="top_grade">Grade-1 Civil & General Contractor · Addis Ababa, Ethiopia</span>
+        </span>
+        <span class="hidden md:inline text-white/30">|</span>
+        <a href="tel:+251116180000" class="hidden md:inline hover:text-white transition">+251 11 618 0000</a>
+      </div>
+      <div class="flex items-center space-x-4">
+        <a href="mailto:tenders@girmatesfaye.com" class="hidden sm:inline hover:text-terracotta transition">tenders@girmatesfaye.com</a>
+        <!-- Bilingual Toggle EN | አማ -->
+        <div class="flex items-center border border-white/20 rounded-[2px] overflow-hidden">
+          <button id="lang-en" onclick="setLanguage('en')" class="px-2.5 py-0.5 text-[11px] font-semibold bg-terracotta text-white transition">EN</button>
+          <button id="lang-am" onclick="setLanguage('am')" class="px-2.5 py-0.5 text-[11px] font-semibold bg-transparent text-gray-300 hover:text-white transition">አማ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRIMARY STICKY HEADER -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-hairline">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <!-- Brand Logo -->
+      <button onclick="navigate('home')" class="flex items-center gap-3 text-left group">
+        <div class="w-10 h-10 bg-slatearch flex items-center justify-center rounded-[2px] relative overflow-hidden">
+          <div class="absolute bottom-0 right-0 w-4 h-4 bg-terracotta"></div>
+          <div class="absolute top-0 left-0 w-2 h-full bg-highland"></div>
+          <span class="font-display font-bold text-white text-lg relative z-10 tracking-tighter">GT</span>
+        </div>
+        <div>
+          <div class="font-display font-bold text-slatearch text-base sm:text-lg leading-none tracking-tight uppercase">Girma Tesfaye</div>
+          <div class="text-[10px] tracking-[0.2em] text-gray-500 uppercase mt-1" data-i18n="brand_sub">Construction Company</div>
+        </div>
+      </button>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden lg:flex items-center space-x-6 text-sm font-medium text-slatearch">
+        <button onclick="navigate('home')" class="nav-link hover:text-terracotta transition border-b-2 border-transparent py-1" data-page="home" data-i18n="nav_home">Home</button>
+        <button onclick="navigate('about')" class="nav-link hover:text-terracotta transition border-b-2 border-transparent py-1" data-page="about" data-i18n="nav_about">About Us</button>
+        <button onclick="navigate('history')" class="nav-link hover:text-terracotta transition border-b-2 border-transparent py-1" data-page="history" data-i18n="nav_history">History & Archive</button>
+        <button onclick="navigate('services')" class="nav-link hover:text-terracotta transition border-b-2 border-transparent py-1" data-page="services" data-i18n="nav_services">Services</button>
+        <button onclick="navigate('projects')" class="nav-link hover:text-terracotta transition border-b-2 border-transparent py-1" data-page="projects" data-i18n="nav_projects">Projects</button>
+        <button onclick="navigate('careers')" class="nav-link hover:text-terracotta transition border-b-2 border-transparent py-1" data-page="careers" data-i18n="nav_careers">Careers & News</button>
+        <button onclick="navigate('contact')" class="bg-terracotta hover:bg-terracottaHover text-white px-5 py-2.5 rounded-[2px] text-xs font-semibold uppercase tracking-wider transition shadow-sm" data-i18n="nav_cta">
+          Request a Quote
+        </button>
+      </nav>
+
+      <!-- Mobile Menu Toggle -->
+      <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="lg:hidden p-2 border border-hairline rounded-[2px] text-slatearch" aria-label="Toggle Menu">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Dropdown Navigation -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-white border-b border-hairline px-4 pt-2 pb-5 space-y-2">
+      <button onclick="navigate('home'); toggleMobileMenu()" class="block w-full text-left py-2.5 px-3 text-sm font-medium text-slatearch hover:bg-offwhite rounded-[2px]" data-i18n="nav_home">Home</button>
+      <button onclick="navigate('about'); toggleMobileMenu()" class="block w-full text-left py-2.5 px-3 text-sm font-medium text-slatearch hover:bg-offwhite rounded-[2px]" data-i18n="nav_about">About Us</button>
+      <button onclick="navigate('history'); toggleMobileMenu()" class="block w-full text-left py-2.5 px-3 text-sm font-medium text-slatearch hover:bg-offwhite rounded-[2px]" data-i18n="nav_history">History & Archive</button>
+      <button onclick="navigate('services'); toggleMobileMenu()" class="block w-full text-left py-2.5 px-3 text-sm font-medium text-slatearch hover:bg-offwhite rounded-[2px]" data-i18n="nav_services">Services</button>
+      <button onclick="navigate('projects'); toggleMobileMenu()" class="block w-full text-left py-2.5 px-3 text-sm font-medium text-slatearch hover:bg-offwhite rounded-[2px]" data-i18n="nav_projects">Projects</button>
+      <button onclick="navigate('careers'); toggleMobileMenu()" class="block w-full text-left py-2.5 px-3 text-sm font-medium text-slatearch hover:bg-offwhite rounded-[2px]" data-i18n="nav_careers">Careers & News</button>
+      <button onclick="navigate('contact'); toggleMobileMenu()" class="block w-full text-center mt-2 py-3 bg-terracotta text-white text-xs font-semibold uppercase tracking-wider rounded-[2px]" data-i18n="nav_cta">Request a Quote</button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main>
+
+    <!-- ==========================================
+         PAGE 1: HOME (THE COMMAND CENTER)
+    =========================================== -->
+    <section id="page-home" class="page-view active">
+      <!-- 3D Architectural Hero Section (Inspired by EcoBuild + Terra) -->
+      <div class="relative min-h-[84vh] bg-slatearch text-white flex items-center overflow-hidden">
+        <!-- Interactive Three.js 3D Canvas -->
+        <canvas id="hero-canvas"></canvas>
+
+        <!-- Deep Forest Green Organic Gradient Overlay -->
+        <div class="absolute inset-0 bg-gradient-to-r from-[#162820]/95 via-[#162820]/80 to-transparent z-[1] pointer-events-none"></div>
+
+        <!-- Organic Curved Bottom Edge (EcoBuild Reference) -->
+        <svg class="absolute bottom-0 left-0 right-0 w-full h-14 sm:h-20 text-offwhite z-[5] pointer-events-none" viewBox="0 0 1440 120" preserveAspectRatio="none">
+          <path fill="currentColor" d="M0,64 C320,120 720,0 1440,72 L1440,120 L0,120 Z"></path>
+        </svg>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-28 w-full">
+          <div class="max-w-2xl">
+            <div class="inline-flex items-center gap-2 border border-white/20 bg-white/10 backdrop-blur-sm px-4 py-1.5 rounded-full mb-6">
+              <span class="w-2 h-2 rounded-full bg-highlandLight"></span>
+              <span class="text-xs uppercase tracking-[0.18em] text-gray-100 font-medium" data-i18n="hero_badge">Sustainable Construction · Infrastructure · Ethiopia</span>
+            </div>
+
+            <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.15] mb-6">
+              Building with
+              <span class="inline-block bg-highlandLight text-white px-4 py-0.5 rounded-full text-3xl sm:text-5xl align-middle shadow-md">Purpose.</span><br />
+              <span class="inline-block bg-terracotta text-white px-4 py-0.5 rounded-full text-3xl sm:text-5xl align-middle mt-2 shadow-md">Crafting</span>
+              <span class="align-middle ml-1">with Precision.</span>
+            </h1>
+
+            <p class="text-base sm:text-lg text-gray-200 leading-relaxed mb-8 max-w-xl" data-i18n="hero_desc">
+              Girma Tesfaye Construction Company delivers Grade-1 road networks, institutional and commercial buildings, and climate-resilient urban landscapes across Ethiopia.
+            </p>
+
+            <div class="flex flex-wrap gap-4">
+              <button onclick="navigate('projects')" class="bg-highlandLight hover:bg-highland text-white px-7 py-3.5 rounded-full text-sm font-semibold uppercase tracking-wider transition flex items-center gap-2 shadow-lg">
+                <span data-i18n="hero_cta_primary">Explore Our Projects</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+              </button>
+              <button onclick="navigate('contact')" class="border border-white/40 hover:border-white bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white px-7 py-3.5 rounded-full text-sm font-semibold uppercase tracking-wider transition" data-i18n="hero_cta_secondary">
+                Request a Quote / Tender
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Key Metrics Bar (Clean White Cards like EverRoot) -->
+      <div class="bg-offwhite py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="bg-white border border-hairline rounded-2xl shadow-sm grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-hairline overflow-hidden">
+            <div class="py-8 px-6 text-center">
+              <div class="font-display text-3xl sm:text-4xl font-bold text-slatearch"><span class="counter" data-target="18">0</span>+</div>
+              <div class="text-xs uppercase tracking-widest text-gray-500 mt-1" data-i18n="metric_years">Years in Operation</div>
+            </div>
+            <div class="py-8 px-6 text-center">
+              <div class="font-display text-3xl sm:text-4xl font-bold text-slatearch"><span class="counter" data-target="142">0</span>+</div>
+              <div class="text-xs uppercase tracking-widest text-gray-500 mt-1" data-i18n="metric_projects">Completed Projects</div>
+            </div>
+            <div class="py-8 px-6 text-center">
+              <div class="font-display text-3xl sm:text-4xl font-bold text-terracotta"><span class="counter" data-target="680">0</span> km</div>
+              <div class="text-xs uppercase tracking-widest text-gray-500 mt-1" data-i18n="metric_roads">Kilometers of Road Built</div>
+            </div>
+            <div class="py-8 px-6 text-center">
+              <div class="font-display text-3xl sm:text-4xl font-bold text-highland"><span class="counter" data-target="450">0</span>k m²</div>
+              <div class="text-xs uppercase tracking-widest text-gray-500 mt-1" data-i18n="metric_green">Square Meters Landscaped</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sustainable Solutions / Core Pillars (Inspired by EcoBuild) -->
+      <div class="py-16 bg-offwhite">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+            <div>
+              <span class="text-xs uppercase tracking-[0.2em] text-highlandLight font-semibold" data-i18n="services_eyebrow">Core Pillars</span>
+              <h2 class="font-display text-3xl sm:text-4xl font-bold text-slatearch mt-2">
+                Built with Purpose.<br />Powered by <span class="text-highland">Engineering & Nature.</span>
+              </h2>
+            </div>
+            <button onclick="navigate('services')" class="text-sm font-semibold text-slatearch hover:text-terracotta flex items-center gap-1.5 border-b border-slatearch pb-1 self-start md:self-auto transition">
+              <span>Explore Full Capabilities</span> →
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Pillar 1: Roads -->
+            <div class="bg-white border border-hairline rounded-2xl p-8 arch-card flex flex-col justify-between shadow-sm">
+              <div>
+                <div class="w-12 h-12 bg-slatearch text-white flex items-center justify-center rounded-xl mb-6">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="1.8" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+                </div>
+                <h3 class="font-display text-xl font-bold text-slatearch mb-3" data-i18n="svc_road_title">Road Construction</h3>
+                <p class="text-sm text-gray-600 leading-relaxed mb-6">
+                  Asphalt paving, regional feeder roads, reinforced concrete culverts, storm drainage systems, and heavy earthworks built to Ethiopian Roads Authority (ERA) standards.
+                </p>
+              </div>
+              <button onclick="navigate('services')" class="text-xs font-bold uppercase tracking-wider text-terracotta hover:text-slatearch transition text-left flex items-center gap-2">
+                View Specifications <span>→</span>
+              </button>
+            </div>
+
+            <!-- Pillar 2: Buildings -->
+            <div class="bg-white border border-hairline rounded-2xl p-8 arch-card flex flex-col justify-between shadow-sm">
+              <div>
+                <div class="w-12 h-12 bg-terracotta text-white flex items-center justify-center rounded-xl mb-6">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="1.8" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                </div>
+                <h3 class="font-display text-xl font-bold text-slatearch mb-3" data-i18n="svc_build_title">Building Construction</h3>
+                <p class="text-sm text-gray-600 leading-relaxed mb-6">
+                  Commercial headquarters, multi-story residential apartments, institutional complexes, and structural steel & reinforced concrete turn-key construction.
+                </p>
+              </div>
+              <button onclick="navigate('services')" class="text-xs font-bold uppercase tracking-wider text-terracotta hover:text-slatearch transition text-left flex items-center gap-2">
+                View Specifications <span>→</span>
+              </button>
+            </div>
+
+            <!-- Pillar 3: Landscaping -->
+            <div class="bg-white border border-hairline rounded-2xl p-8 arch-card flex flex-col justify-between shadow-sm">
+              <div>
+                <div class="w-12 h-12 bg-highland text-white flex items-center justify-center rounded-xl mb-6">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="1.8" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+                </div>
+                <h3 class="font-display text-xl font-bold text-slatearch mb-3" data-i18n="svc_green_title">Landscaping & Greenery</h3>
+                <p class="text-sm text-gray-600 leading-relaxed mb-6">
+                  Urban park masterplans, streetscape beautification, automated drip irrigation, and native Ethiopian flora nurseries for sustainable microclimates.
+                </p>
+              </div>
+              <button onclick="navigate('services')" class="text-xs font-bold uppercase tracking-wider text-highland hover:text-slatearch transition text-left flex items-center gap-2">
+                View Specifications <span>→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Certifications Dark Band with Circular Seals (EcoBuild Reference) -->
+      <div class="py-16 bg-slatearch text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center justify-between gap-10">
+          <div class="max-w-md">
+            <span class="text-xs uppercase tracking-[0.2em] text-highlandLight font-semibold">Certified Commitment</span>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold mt-2 mb-4">Standards You Can Trust</h2>
+            <p class="text-sm text-gray-300 leading-relaxed mb-6">
+              Licensed Grade-1 civil engineering compliance backed by international quality, safety, and environmental management certifications.
+            </p>
+            <button onclick="navigate('about')" class="bg-highlandLight hover:bg-highland text-white px-6 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider transition">
+              View Dossier & Fleet →
+            </button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-5">
+            <div class="w-28 h-28 rounded-full border-2 border-white/30 bg-white/10 flex flex-col items-center justify-center text-center p-2">
+              <span class="font-display font-bold text-lg text-white">GRADE 1</span>
+              <span class="text-[10px] uppercase tracking-wider text-gray-300">MUI License</span>
+            </div>
+            <div class="w-28 h-28 rounded-full border-2 border-white/30 bg-white/10 flex flex-col items-center justify-center text-center p-2">
+              <span class="font-display font-bold text-lg text-white">ISO 9001</span>
+              <span class="text-[10px] uppercase tracking-wider text-gray-300">Quality QC</span>
+            </div>
+            <div class="w-28 h-28 rounded-full border-2 border-white/30 bg-white/10 flex flex-col items-center justify-center text-center p-2">
+              <span class="font-display font-bold text-lg text-white">ISO 14001</span>
+              <span class="text-[10px] uppercase tracking-wider text-gray-300">Eco Safety</span>
+            </div>
+            <div class="w-28 h-28 rounded-full border-2 border-white/30 bg-white/10 flex flex-col items-center justify-center text-center p-2">
+              <span class="font-display font-bold text-lg text-white">ERA</span>
+              <span class="text-[10px] uppercase tracking-wider text-gray-300">Compliant</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Featured Projects (Filterable Showcase on Home) -->
+      <div class="py-20 bg-white border-t border-hairline">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
+            <div>
+              <span class="text-xs uppercase tracking-[0.2em] text-highland font-semibold">Selected Works</span>
+              <h2 class="font-display text-3xl sm:text-4xl font-bold text-slatearch mt-2">Spaces That Inspire Change</h2>
+            </div>
+            <!-- Home Filter Buttons -->
+            <div class="flex flex-wrap gap-2">
+              <button onclick="filterHomeProjects('all', this)" class="home-filter-btn px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded-full bg-slatearch text-white transition">All</button>
+              <button onclick="filterHomeProjects('road', this)" class="home-filter-btn px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded-full border border-hairline text-slatearch hover:border-slatearch transition">Roads</button>
+              <button onclick="filterHomeProjects('building', this)" class="home-filter-btn px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded-full border border-hairline text-slatearch hover:border-slatearch transition">Buildings</button>
+              <button onclick="filterHomeProjects('greenery', this)" class="home-filter-btn px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded-full border border-hairline text-slatearch hover:border-slatearch transition">Greenery</button>
+            </div>
+          </div>
+
+          <div id="home-projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Why Choose Us / Standards -->
+      <div class="py-20 bg-slatearch text-white blueprint-grid-dark">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="max-w-xl mb-12">
+            <span class="text-xs uppercase tracking-[0.2em] text-terracotta font-semibold">Institutional Trust</span>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold mt-2">Engineered to National & International Standards</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="border border-white/10 bg-white/5 p-6 rounded-[2px]">
+              <div class="text-terracotta font-display font-bold text-2xl mb-3">01</div>
+              <h3 class="font-display font-bold text-lg mb-2">Grade-1 Compliance</h3>
+              <p class="text-sm text-gray-300 leading-relaxed">Licensed by the Ministry of Urban & Infrastructure for mega civil, road, and building contracts.</p>
+            </div>
+            <div class="border border-white/10 bg-white/5 p-6 rounded-[2px]">
+              <div class="text-terracotta font-display font-bold text-2xl mb-3">02</div>
+              <h3 class="font-display font-bold text-lg mb-2">Owned Heavy Fleet</h3>
+              <p class="text-sm text-gray-300 leading-relaxed">Direct ownership of excavators, graders, asphalt pavers, and batching plants eliminates mobilization delays.</p>
+            </div>
+            <div class="border border-white/10 bg-white/5 p-6 rounded-[2px]">
+              <div class="text-terracotta font-display font-bold text-2xl mb-3">03</div>
+              <h3 class="font-display font-bold text-lg mb-2">On-Time Delivery</h3>
+              <p class="text-sm text-gray-300 leading-relaxed">96% schedule adherence rate backed by Primavera P6 scheduling and dedicated site QC laboratories.</p>
+            </div>
+            <div class="border border-white/10 bg-white/5 p-6 rounded-[2px]">
+              <div class="text-highlandLight font-display font-bold text-2xl mb-3">04</div>
+              <h3 class="font-display font-bold text-lg mb-2">Eco-Conscious Practices</h3>
+              <p class="text-sm text-gray-300 leading-relaxed">ISO-aligned HSE policies, dust suppression, storm-water harvesting, and native species restoration.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Client & Partner Logos Strip -->
+      <div class="py-12 bg-white border-b border-hairline">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center text-xs uppercase tracking-[0.2em] text-gray-400 font-semibold mb-8">Trusted by Government Ministries, The Prime Minister's Office, Public Private Companies and Developers</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 items-center text-center">
+            <div class="py-3 px-2 border border-hairline/70 font-display font-bold text-xs tracking-wider text-slatearch/70 uppercase">ERA</div>
+            <div class="py-3 px-2 border border-hairline/70 font-display font-bold text-xs tracking-wider text-slatearch/70 uppercase">Addis Ababa City Administration</div>
+            <div class="py-3 px-2 border border-hairline/70 font-display font-bold text-xs tracking-wider text-slatearch/70 uppercase">Ethiopian Airlines</div>
+            <div class="py-3 px-2 border border-hairline/70 font-display font-bold text-xs tracking-wider text-slatearch/70 uppercase">Arbaminch City Administration</div>
+            <div class="py-3 px-2 border border-hairline/70 font-display font-bold text-xs tracking-wider text-slatearch/70 uppercase">Rift Valley University College</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer CTA Band -->
+      <div class="bg-offwhite py-16 border-b border-hairline">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-slatearch">Have a project or tender ready?</h2>
+            <p class="text-sm text-gray-600 mt-1">Submit your BOQ or tender dossier for a rapid technical review by our engineering team.</p>
+          </div>
+          <button onclick="navigate('contact')" class="bg-terracotta hover:bg-terracottaHover text-white px-8 py-4 rounded-[2px] text-sm font-semibold uppercase tracking-wider transition whitespace-nowrap">
+            Submit RFP / Inquiry
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         PAGE 2: ABOUT US
+    =========================================== -->
+    <section id="page-about" class="page-view">
+      <div class="bg-slatearch text-white py-16 border-b-4 border-terracotta blueprint-grid-dark">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <span class="text-xs uppercase tracking-[0.2em] text-terracotta font-semibold">Corporate Dossier</span>
+          <h1 class="font-display text-4xl sm:text-5xl font-bold mt-2">About Girma Tesfaye Construction</h1>
+          <p class="text-gray-300 mt-4 max-w-2xl">Founded in Addis Ababa with a vision to unite structural precision and environmental stewardship across Ethiopia’s urban and rural corridors.</p>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-20">
+        <!-- Mission & Story -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+          <div>
+            <span class="text-xs uppercase tracking-[0.2em] text-highland font-semibold">Our Story & Mission</span>
+            <h2 class="font-display text-3xl font-bold text-slatearch mt-2 mb-4">18 Years of Building Lasting Foundations</h2>
+            <p class="text-gray-600 leading-relaxed mb-4">
+              Since 2008, Girma Tesfaye Construction Company has grown from a specialized earthworks contractor into a premier multidisciplinary firm delivering asphalt highways, commercial high-rises, and landmark public parks.
+            </p>
+            <p class="text-gray-600 leading-relaxed">
+              Our commitment goes beyond concrete and steel: we invest in local engineering talent, maintain an owned fleet of heavy machinery, and champion green infrastructure that cools cities and protects Ethiopia’s watersheds.
+            </p>
+          </div>
+          <div class="bg-white border border-hairline p-8 rounded-[2px] grid grid-cols-2 gap-6">
+            <div class="border-l-2 border-terracotta pl-4">
+              <div class="font-display text-2xl font-bold text-slatearch">Grade-1</div>
+              <div class="text-xs text-gray-500 uppercase tracking-wider mt-1">Ministry Registration</div>
+            </div>
+            <div class="border-l-2 border-highland pl-4">
+              <div class="font-display text-2xl font-bold text-slatearch">ISO 9001</div>
+              <div class="text-xs text-gray-500 uppercase tracking-wider mt-1">Quality Management</div>
+            </div>
+            <div class="border-l-2 border-slatearch pl-4">
+              <div class="font-display text-2xl font-bold text-slatearch">320+</div>
+              <div class="text-xs text-gray-500 uppercase tracking-wider mt-1">Engineers & Crew</div>
+            </div>
+            <div class="border-l-2 border-amberSafety pl-4">
+              <div class="font-display text-2xl font-bold text-slatearch">Zero</div>
+              <div class="text-xs text-gray-500 uppercase tracking-wider mt-1">Major HSE Incidents (2025)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Leadership Team -->
+        <div>
+          <span class="text-xs uppercase tracking-[0.2em] text-terracotta font-semibold">Leadership & Engineering</span>
+          <h2 class="font-display text-3xl font-bold text-slatearch mt-2 mb-8">Executive & Technical Team</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white border border-hairline p-6 rounded-[2px] arch-card">
+              <div class="w-16 h-16 bg-slatearch text-white font-display font-bold text-xl flex items-center justify-center rounded-[2px] mb-4">GT</div>
+              <h3 class="font-display font-bold text-lg text-slatearch">Girma Tesfaye</h3>
+              <div class="text-xs uppercase tracking-wider text-terracotta font-semibold mb-3">Founder & General Manager</div>
+              <p class="text-sm text-gray-600">22+ years leading civil construction, road networks, and landmark development projects across Ethiopia.</p>
+            </div>
+            <div class="bg-white border border-hairline p-6 rounded-[2px] arch-card">
+              <div class="w-16 h-16 bg-highland text-white font-display font-bold text-xl flex items-center justify-center rounded-[2px] mb-4">KF</div>
+              <h3 class="font-display font-bold text-lg text-slatearch">Civil Eng. Kibre Fiseha</h3>
+              <div class="text-xs uppercase tracking-wider text-highland font-semibold mb-3">Head of Structural & Building</div>
+              <p class="text-sm text-gray-600">Specialist in seismic-resilient reinforced concrete high-rises and commercial complexes with extensive site leadership.</p>
+            </div>
+            <div class="bg-white border border-hairline p-6 rounded-[2px] arch-card">
+              <div class="w-16 h-16 bg-terracotta text-white font-display font-bold text-xl flex items-center justify-center rounded-[2px] mb-4">DB</div>
+              <h3 class="font-display font-bold text-lg text-slatearch">Dawit Bekele</h3>
+              <div class="text-xs uppercase tracking-wider text-slatearch font-semibold mb-3">Director of Landscaping & HSE</div>
+              <p class="text-sm text-gray-600">Urban landscape architect leading native Ethiopian nursery programs, park masterplans, and environmental compliance.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Machinery & Equipment Fleet -->
+        <div>
+          <span class="text-xs uppercase tracking-[0.2em] text-highland font-semibold">Operational Capacity</span>
+          <h2 class="font-display text-3xl font-bold text-slatearch mt-2 mb-6">Owned Heavy Machinery & Fleet</h2>
+          <div class="bg-white border border-hairline rounded-[2px] overflow-hidden">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-slatearch text-white text-xs uppercase tracking-wider">
+                <tr>
+                  <th class="p-4">Equipment Category</th>
+                  <th class="p-4">Specifications / Brand</th>
+                  <th class="p-4 text-right">Owned Units</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-hairline text-sm">
+                <tr>
+                  <td class="p-4 font-medium">Hydraulic Excavators</td>
+                  <td class="p-4 text-gray-600">CAT 320D / 336D & Komatsu PC200</td>
+                  <td class="p-4 text-right font-display font-bold">14</td>
+                </tr>
+                <tr>
+                  <td class="p-4 font-medium">Motor Graders</td>
+                  <td class="p-4 text-gray-600">CAT 140K / 140M Series</td>
+                  <td class="p-4 text-right font-display font-bold">8</td>
+                </tr>
+                <tr>
+                  <td class="p-4 font-medium">Asphalt Pavers & Rollers</td>
+                  <td class="p-4 text-gray-600">Vögele Super 1800 & Hamm Compactors</td>
+                  <td class="p-4 text-right font-display font-bold">11</td>
+                </tr>
+                <tr>
+                  <td class="p-4 font-medium">Concrete Batching & Mixers</td>
+                  <td class="p-4 text-gray-600">Mobile Batching Plants & Transit Mixers</td>
+                  <td class="p-4 text-right font-display font-bold">16</td>
+                </tr>
+                <tr>
+                  <td class="p-4 font-medium">Dump Trucks & Lowbeds</td>
+                  <td class="p-4 text-gray-600">SinoTruk 16m³–20m³ Tippers & Heavy Trailers</td>
+                  <td class="p-4 text-right font-display font-bold">32</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         NEW PAGE: HISTORY & ARCHIVE
+    =========================================== -->
+    <section id="page-history" class="page-view">
+      <div class="bg-slatearch text-white py-16 border-b-4 border-terracotta blueprint-grid-dark">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <span class="text-xs uppercase tracking-[0.2em] text-terracotta font-semibold">Legacy & Milestones</span>
+          <h1 class="font-display text-4xl sm:text-5xl font-bold mt-2">History & Archive</h1>
+          <p class="text-gray-300 mt-4 max-w-2xl">The founding journey of General Manager Girma Tesfaye and the milestone projects that shaped our company.</p>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-16">
+        <!-- General Manager Spotlight -->
+        <div class="bg-white border border-hairline rounded-2xl p-8 md:p-12 grid grid-cols-1 lg:grid-cols-3 gap-8 items-center shadow-sm">
+          <div class="bg-slatearch text-white p-8 rounded-xl text-center">
+            <div class="w-24 h-24 rounded-full bg-terracotta text-white font-display font-bold text-3xl flex items-center justify-center mx-auto mb-4">GT</div>
+            <h2 class="font-display text-2xl font-bold">Girma Tesfaye</h2>
+            <p class="text-xs uppercase tracking-widest text-gray-300 mt-1">Founder & General Manager</p>
+          </div>
+          <div class="lg:col-span-2 space-y-4">
+            <span class="text-xs uppercase tracking-[0.2em] text-highland font-semibold">Leadership Biography</span>
+            <h3 class="font-display text-2xl sm:text-3xl font-bold text-slatearch">A Vision Built on Ethiopian Craftsmanship</h3>
+            <p class="text-gray-600 leading-relaxed">
+              Founded by General Manager <strong>Girma Tesfaye</strong>, our company began with a clear conviction: that Ethiopia’s rapid urbanization deserves contractors who combine engineering discipline, modern equipment, and deep respect for the natural environment.
+            </p>
+            <p class="text-gray-600 leading-relaxed">
+              From early municipal roadworks and condominium compound paving in Addis Ababa to flagship resort and town development projects in Arbaminch and Hallala Kella, Mr. Girma Tesfaye’s hands-on leadership has earned the trust of public administrations, universities, and private investors alike.
+            </p>
+          </div>
+        </div>
+
+        <!-- Company Timeline -->
+        <div>
+          <span class="text-xs uppercase tracking-[0.2em] text-terracotta font-semibold">Archival Timeline</span>
+          <h2 class="font-display text-3xl font-bold text-slatearch mt-2 mb-8">Key Milestones</h2>
+          <div class="space-y-6 border-l-2 border-hairline pl-6 sm:pl-8">
+            <div class="relative">
+              <span class="w-3.5 h-3.5 bg-terracotta rounded-full absolute -left-[33px] sm:-left-[41px] top-1.5 border-2 border-white"></span>
+              <div class="text-xs font-bold uppercase tracking-widest text-terracotta">2008</div>
+              <h4 class="font-display font-bold text-xl text-slatearch mt-1">Company Founding</h4>
+              <p class="text-sm text-gray-600 mt-1">Girma Tesfaye Construction Company is established in Addis Ababa, focusing on earthworks, site excavation, and civil foundations.</p>
+            </div>
+            <div class="relative">
+              <span class="w-3.5 h-3.5 bg-slatearch rounded-full absolute -left-[33px] sm:-left-[41px] top-1.5 border-2 border-white"></span>
+              <div class="text-xs font-bold uppercase tracking-widest text-slatearch">2014</div>
+              <h4 class="font-display font-bold text-xl text-slatearch mt-1">Expansion into Asphalt Roads & Campus Buildings</h4>
+              <p class="text-sm text-gray-600 mt-1">Acquired dedicated heavy machinery fleet and expanded into Addis Ababa City Administration Condominium compound asphalt roads and institutional buildings.</p>
+            </div>
+            <div class="relative">
+              <span class="w-3.5 h-3.5 bg-highland rounded-full absolute -left-[33px] sm:-left-[41px] top-1.5 border-2 border-white"></span>
+              <div class="text-xs font-bold uppercase tracking-widest text-highland">2020 – Present</div>
+              <h4 class="font-display font-bold text-xl text-slatearch mt-1">Landmark Eco-Resorts, Town Development & Modern Plazas</h4>
+              <p class="text-sm text-gray-600 mt-1">Delivered major works including Meskel Square renovation excavation, Hallala Kella Resort landscaping, and Arbaminch Town Development.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         PAGE 3: SERVICES HUB
+    =========================================== -->
+    <section id="page-services" class="page-view">
+      <div class="bg-slatearch text-white py-16 border-b-4 border-highland blueprint-grid-dark">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <span class="text-xs uppercase tracking-[0.2em] text-highlandLight font-semibold">Capabilities</span>
+          <h1 class="font-display text-4xl sm:text-5xl font-bold mt-2">Our Services</h1>
+          <p class="text-gray-300 mt-4 max-w-2xl">End-to-end civil engineering, structural construction, and sustainable urban greening under one roof.</p>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-12">
+        <!-- Service 1 -->
+        <div class="bg-white border border-hairline rounded-[2px] p-8 md:p-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div class="lg:col-span-2">
+            <span class="inline-block bg-slatearch text-white text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-[2px] mb-4">Pillar 01</span>
+            <h2 class="font-display text-3xl font-bold text-slatearch mb-3">Road & Highway Construction</h2>
+            <p class="text-gray-600 leading-relaxed">We construct durable asphalt highways, urban arterial roads, and rural feeder networks designed to withstand heavy freight traffic and highland rainfall patterns.</p>
+          </div>
+          <div class="bg-offwhite p-6 border border-hairline rounded-[2px]">
+            <h4 class="font-display font-bold text-sm uppercase tracking-wider mb-3">Key Capabilities</h4>
+            <ul class="space-y-2 text-sm text-gray-700">
+              <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-terracotta"></span> Asphalt Concrete (AC) Paving</li>
+              <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-terracotta"></span> Gravel & Rural Feeder Roads</li>
+              <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-terracotta"></span> Drainage Systems & Culverts</li>
+              <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-terracotta"></span> Retaining Walls & Earthworks</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Service 2 -->
+        <div class="bg-white border border-hairline rounded-[2px] p-8 md:p-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div class="lg:col-span-2">
+            <span class="inline-block bg-terracotta text-white text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-[2px] mb-4">Pillar 02</span>
+            <h2 class="font-display text-3xl font-bold text-slatearch mb-3">Building Construction</h2>
+            <p class="text-gray-600 leading-relaxed">From commercial headquarters and mixed-use apartments to hospitals and university campuses, we deliver architectural precision with strict structural QA/QC.</p>
+          </div>
+          <div class="bg-offwhite p-6 border border-hairline rounded-[2px]">
+            <h4 class="font-display font-bold text-sm uppercase tracking-wider mb-3">Key Capabilities</h4>
+            <ul class="space-y-2 text-sm text-gray-700">
+              <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-terracotta"></span> Commercial & Office Complexes</li>
+              <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-terracotta"></span> Residential Apartments & Villas</li>
+              <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-terracotta"></span> Institutional & Health Facilities</li>
+              <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-terracotta"></span> Structural Steel & Renovations</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Service 3 -->
+        <div class="bg-white border border-hairline rounded-[2px] p-8 md:p-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div class="lg:col-span-2">
+            <span class="inline-block bg-highland text-white text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-[2px] mb-4">Pillar 03</span>
+            <h2 class="font-display text-3xl font-bold text-slatearch mb-3">Landscaping & Greenery</h2>
+            <p class="text-gray-600 leading-relaxed">Transforming urban corridors and commercial campuses into lush, low-maintenance green spaces using native Ethiopian flora and smart irrigation engineering.</p>
+          </div>
+          <div class="bg-offwhite p-6 border border-hairline rounded-[2px]">
+            <h4 class="font-display font-bold text-sm uppercase tracking-wider mb-3">Key Capabilities</h4>
+            <ul class="space-y-2 text-sm text-gray-700">
+              <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-highland"></span> Urban Park Design & Build</li>
+              <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-highland"></span> Streetscape Beautification</li>
+              <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-highland"></span> Automated Drip Irrigation</li>
+              <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-highland"></span> Native Plant Nurseries</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 4-Step Execution Process -->
+        <div class="pt-8">
+          <h2 class="font-display text-3xl font-bold text-slatearch mb-8">Our 4-Step Execution Process</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="bg-white border-t-4 border-slatearch p-6 shadow-sm">
+              <div class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-2">Step 01</div>
+              <h3 class="font-display font-bold text-lg text-slatearch mb-2">Consultation & Site Survey</h3>
+              <p class="text-sm text-gray-600">Topographic mapping, geotechnical soil testing, and stakeholder alignment.</p>
+            </div>
+            <div class="bg-white border-t-4 border-terracotta p-6 shadow-sm">
+              <div class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-2">Step 02</div>
+              <h3 class="font-display font-bold text-lg text-slatearch mb-2">Design & BOQ</h3>
+              <p class="text-sm text-gray-600">Detailed CAD engineering blueprints, transparent Bill of Quantities, and scheduling.</p>
+            </div>
+            <div class="bg-white border-t-4 border-amberSafety p-6 shadow-sm">
+              <div class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-2">Step 03</div>
+              <h3 class="font-display font-bold text-lg text-slatearch mb-2">Construction & QC</h3>
+              <p class="text-sm text-gray-600">Fleet mobilization, continuous lab material testing, and HSE compliance.</p>
+            </div>
+            <div class="bg-white border-t-4 border-highland p-6 shadow-sm">
+              <div class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-2">Step 04</div>
+              <h3 class="font-display font-bold text-lg text-slatearch mb-2">Handover & Maintenance</h3>
+              <p class="text-sm text-gray-600">Final inspection, as-built documentation, and defect-liability support.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         PAGE 4: PROJECTS / PORTFOLIO
+    =========================================== -->
+    <section id="page-projects" class="page-view">
+      <div class="bg-slatearch text-white py-16 border-b-4 border-terracotta blueprint-grid-dark">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <span class="text-xs uppercase tracking-[0.2em] text-terracotta font-semibold">Portfolio</span>
+          <h1 class="font-display text-4xl sm:text-5xl font-bold mt-2">Completed & Ongoing Projects</h1>
+          <p class="text-gray-300 mt-4 max-w-2xl">Explore our engineering footprint across Addis Ababa, Hawassa, Bahir Dar, Adama, and beyond.</p>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <!-- Filter Bar -->
+        <div class="flex flex-wrap gap-2 mb-10 border-b border-hairline pb-6">
+          <button onclick="filterAllProjects('all', this)" class="all-filter-btn px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded-[2px] bg-slatearch text-white">All</button>
+          <button onclick="filterAllProjects('road', this)" class="all-filter-btn px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded-[2px] border border-hairline text-slatearch hover:border-slatearch">Road Construction</button>
+          <button onclick="filterAllProjects('building', this)" class="all-filter-btn px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded-[2px] border border-hairline text-slatearch hover:border-slatearch">Building Construction</button>
+          <button onclick="filterAllProjects('greenery', this)" class="all-filter-btn px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded-[2px] border border-hairline text-slatearch hover:border-slatearch">Landscaping & Greenery</button>
+          <button onclick="filterAllProjects('Completed', this)" class="all-filter-btn px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded-[2px] border border-hairline text-highland hover:border-highland">Completed</button>
+          <button onclick="filterAllProjects('Ongoing', this)" class="all-filter-btn px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded-[2px] border border-hairline text-amberSafety hover:border-amberSafety">Ongoing</button>
+        </div>
+
+        <div id="all-projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         PAGE 5: INDIVIDUAL PROJECT CASE STUDY
+    =========================================== -->
+    <section id="page-case-study" class="page-view">
+      <div class="bg-slatearch text-white py-12 border-b-4 border-terracotta">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <button onclick="navigate('projects')" class="text-xs uppercase tracking-wider text-gray-300 hover:text-white flex items-center gap-2 mb-6">
+            ← Back to Projects
+          </button>
+          <div class="flex flex-wrap items-center gap-3 mb-3">
+            <span id="cs-badge" class="bg-terracotta text-white text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-[2px]">Category</span>
+            <span id="cs-status" class="border border-white/30 text-white text-[11px] uppercase tracking-wider px-2.5 py-1 rounded-[2px]">Completed</span>
+          </div>
+          <h1 id="cs-title" class="font-display text-3xl sm:text-5xl font-bold">Project Title</h1>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-14">
+        <!-- Project Summary Box -->
+        <div class="bg-white border border-hairline grid grid-cols-2 md:grid-cols-4 divide-x divide-y md:divide-y-0 divide-hairline">
+          <div class="p-6">
+            <div class="text-xs uppercase tracking-wider text-gray-400">Client</div>
+            <div id="cs-client" class="font-display font-bold text-slatearch mt-1">—</div>
+          </div>
+          <div class="p-6">
+            <div class="text-xs uppercase tracking-wider text-gray-400">Location</div>
+            <div id="cs-location" class="font-display font-bold text-slatearch mt-1">—</div>
+          </div>
+          <div class="p-6">
+            <div class="text-xs uppercase tracking-wider text-gray-400">Completion Date</div>
+            <div id="cs-year" class="font-display font-bold text-slatearch mt-1">—</div>
+          </div>
+          <div class="p-6">
+            <div class="text-xs uppercase tracking-wider text-gray-400">Project Scale</div>
+            <div id="cs-scale" class="font-display font-bold text-terracotta mt-1">—</div>
+          </div>
+        </div>
+
+        <!-- Challenge & Solution -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div class="bg-white border border-hairline p-8 rounded-[2px]">
+            <h3 class="font-display text-xl font-bold text-slatearch mb-3">The Challenge</h3>
+            <p id="cs-challenge" class="text-gray-600 leading-relaxed text-sm">—</p>
+          </div>
+          <div class="bg-white border border-hairline p-8 rounded-[2px]">
+            <h3 class="font-display text-xl font-bold text-highland mb-3">Our Engineering Solution</h3>
+            <p id="cs-solution" class="text-gray-600 leading-relaxed text-sm">—</p>
+          </div>
+        </div>
+
+        <!-- Project Photo Gallery (Dynamic - Displays Arbaminch Photos) -->
+        <div id="cs-gallery-section" class="hidden">
+          <h3 class="font-display text-2xl font-bold text-slatearch mb-6">Project Photo Gallery</h3>
+          <div id="cs-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Interactive Before & After Transformation Slider -->
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-display text-2xl font-bold text-slatearch">Before & After Transformation</h3>
+            <span class="text-xs text-gray-500 uppercase tracking-wider">Drag slider horizontally</span>
+          </div>
+          <div id="ba-slider" class="ba-container h-72 sm:h-96 w-full rounded-[2px] border border-hairline bg-slatearch">
+            <!-- After Layer (Completed) -->
+            <div id="ba-after-bg" class="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-highland to-slatearch text-white">
+              <div class="text-center p-6">
+                <span class="inline-block bg-white/20 px-3 py-1 text-xs uppercase tracking-widest mb-2">After · Completed</span>
+                <div class="font-display text-2xl sm:text-3xl font-bold">Finished Infrastructure & Green Corridor</div>
+              </div>
+            </div>
+            <!-- Before Layer (Excavation / Site) -->
+            <div id="ba-before-layer" class="ba-before bg-gradient-to-br from-[#5A4B3C] to-[#2C2620] text-white border-r-2 border-white">
+              <div class="w-screen max-w-7xl h-full flex items-center justify-start px-8 sm:px-16">
+                <div class="p-6 max-w-sm">
+                  <span class="inline-block bg-black/40 px-3 py-1 text-xs uppercase tracking-widest mb-2">Before · Raw Site</span>
+                  <div class="font-display text-2xl sm:text-3xl font-bold">Excavation & Initial Grading Phase</div>
+                </div>
+              </div>
+            </div>
+            <!-- Handle -->
+            <div id="ba-handle" class="ba-handle"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         PAGE 6: CAREERS & NEWS
+    =========================================== -->
+    <section id="page-careers" class="page-view">
+      <div class="bg-slatearch text-white py-16 border-b-4 border-highland blueprint-grid-dark">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <span class="text-xs uppercase tracking-[0.2em] text-highlandLight font-semibold">Growth & Updates</span>
+          <h1 class="font-display text-4xl sm:text-5xl font-bold mt-2">Careers & Company News</h1>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 grid grid-cols-1 lg:grid-cols-3 gap-12">
+        <!-- Open Positions -->
+        <div class="lg:col-span-2 space-y-6">
+          <h2 class="font-display text-2xl font-bold text-slatearch">Open Engineering & Site Roles</h2>
+          <div class="bg-white border border-hairline p-10 rounded-[2px] text-center">
+            <div class="w-12 h-12 bg-offwhite border border-hairline rounded-full flex items-center justify-center mx-auto mb-4 text-slatearch">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="1.8" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            </div>
+            <h3 class="font-display font-bold text-xl text-slatearch mb-2">No Open Positions for Now</h3>
+            <p class="text-sm text-gray-600 max-w-md mx-auto">
+              We are not actively hiring at the moment. Please check back later for future opportunities in civil engineering, site supervision, and landscaping.
+            </p>
+          </div>
+        </div>
+
+        <!-- News Updates -->
+        <div class="space-y-6">
+          <h2 class="font-display text-2xl font-bold text-slatearch">Latest Updates</h2>
+          <div class="bg-white border border-hairline p-6 rounded-[2px]">
+            <div class="text-xs text-terracotta font-semibold uppercase tracking-wider mb-1">Nov 2026</div>
+            <h4 class="font-display font-bold text-slatearch mb-2">Groundbreaking for Bole Eco-Corridor Phase II</h4>
+            <p class="text-sm text-gray-600">Our team has officially commenced a 4.2 km streetscape and drainage upgrade featuring native shade trees.</p>
+          </div>
+          <div class="bg-white border border-hairline p-6 rounded-[2px]">
+            <div class="text-xs text-highland font-semibold uppercase tracking-wider mb-1">Sep 2026</div>
+            <h4 class="font-display font-bold text-slatearch mb-2">15,000 Seedlings Donated in Green Legacy Drive</h4>
+            <p class="text-sm text-gray-600">Girma Tesfaye nurseries contributed indigenous seedlings to community watershed restoration projects.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         PAGE 7: CONTACT & REQUEST A QUOTE
+    =========================================== -->
+    <section id="page-contact" class="page-view">
+      <div class="bg-slatearch text-white py-16 border-b-4 border-terracotta blueprint-grid-dark">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <span class="text-xs uppercase tracking-[0.2em] text-terracotta font-semibold">B2B / B2G Inquiries</span>
+          <h1 class="font-display text-4xl sm:text-5xl font-bold mt-2">Contact & Request a Quote</h1>
+          <p class="text-gray-300 mt-4 max-w-2xl">Submit your project scope, tender invitation, or BOQ document. Our estimating department responds within 24 business hours.</p>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 grid grid-cols-1 lg:grid-cols-3 gap-12">
+        <!-- Interactive Inquiry Form -->
+        <div class="lg:col-span-2 bg-white border border-hairline p-8 rounded-[2px]">
+          <form id="quote-form" onsubmit="handleQuoteSubmit(event)" class="space-y-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slatearch mb-2">Full Name *</label>
+                <input type="text" required placeholder="Abebe Kebede" class="w-full border border-hairline px-4 py-3 text-sm rounded-[2px] focus:outline-none focus:border-terracotta" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slatearch mb-2">Organization / Ministry</label>
+                <input type="text" placeholder="Company or Public Institution" class="w-full border border-hairline px-4 py-3 text-sm rounded-[2px] focus:outline-none focus:border-terracotta" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slatearch mb-2">Email or Phone *</label>
+                <input type="text" required placeholder="+251 911 ... or name@org.com" class="w-full border border-hairline px-4 py-3 text-sm rounded-[2px] focus:outline-none focus:border-terracotta" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slatearch mb-2">Project Type *</label>
+                <select required class="w-full border border-hairline px-4 py-3 text-sm rounded-[2px] bg-white focus:outline-none focus:border-terracotta">
+                  <option value="">Select Category</option>
+                  <option value="road">Road Construction & Drainage</option>
+                  <option value="building">Building Construction</option>
+                  <option value="landscaping">Landscaping & Greenery</option>
+                  <option value="other">Other Civil Works / Tender</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slatearch mb-2">Estimated Location</label>
+                <input type="text" placeholder="e.g., Bole, Addis Ababa" class="w-full border border-hairline px-4 py-3 text-sm rounded-[2px] focus:outline-none focus:border-terracotta" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slatearch mb-2">Target Timeline</label>
+                <input type="text" placeholder="e.g., Q2 2027" class="w-full border border-hairline px-4 py-3 text-sm rounded-[2px] focus:outline-none focus:border-terracotta" />
+              </div>
+            </div>
+
+            <!-- File Upload for BOQ / Tender -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slatearch mb-2">Upload BOQ / Tender Dossier (Optional)</label>
+              <label class="flex flex-col items-center justify-center border-2 border-dashed border-hairline hover:border-terracotta p-6 rounded-[2px] cursor-pointer bg-offwhite transition">
+                <svg class="w-8 h-8 text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="1.8" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                <span id="file-label" class="text-sm text-gray-600">Click to attach PDF, Excel BOQ, or DWG files</span>
+                <input type="file" class="hidden" onchange="updateFileLabel(this)" />
+              </label>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slatearch mb-2">Project Brief / Scope</label>
+              <textarea rows="4" placeholder="Briefly describe project scale, technical requirements, or tender deadline..." class="w-full border border-hairline px-4 py-3 text-sm rounded-[2px] focus:outline-none focus:border-terracotta"></textarea>
+            </div>
+
+            <button type="submit" class="w-full sm:w-auto bg-terracotta hover:bg-terracottaHover text-white px-8 py-4 text-sm font-semibold uppercase tracking-wider rounded-[2px] transition">
+              Submit Inquiry / Request Quote
+            </button>
+
+            <div id="form-success" class="hidden bg-highland/10 border border-highland text-highland p-4 rounded-[2px] text-sm font-medium">
+              Thank you! Your inquiry has been received. Our estimating team will contact you within 24 hours.
+            </div>
+          </form>
+        </div>
+
+        <!-- Direct Office Info & Map -->
+        <div class="space-y-6">
+          <div class="bg-white border border-hairline p-8 rounded-[2px] space-y-5">
+            <h3 class="font-display text-xl font-bold text-slatearch">Headquarters</h3>
+            <div>
+              <div class="text-xs uppercase tracking-wider text-gray-400 font-semibold">Physical Address</div>
+              <p class="text-sm text-slatearch mt-1">Bole Sub-City, Woreda 03<br/>Near Edna Mall & Medhanialem Church<br/>Addis Ababa, Ethiopia</p>
+            </div>
+            <div>
+              <div class="text-xs uppercase tracking-wider text-gray-400 font-semibold">Phone Lines</div>
+              <p class="text-sm text-slatearch mt-1">+251 11 618 0000<br/>+251 91 120 4500</p>
+            </div>
+            <div>
+              <div class="text-xs uppercase tracking-wider text-gray-400 font-semibold">Official Email</div>
+              <p class="text-sm text-terracotta mt-1">tenders@girmatesfaye.com</p>
+            </div>
+          </div>
+
+          <!-- Embedded Map Placeholder Frame -->
+          <div class="bg-slatearch text-white h-60 rounded-[2px] border border-hairline flex flex-col items-center justify-center p-6 text-center relative overflow-hidden">
+            <div class="blueprint-grid-dark absolute inset-0"></div>
+            <div class="relative z-10">
+              <div class="w-10 h-10 bg-terracotta rounded-full mx-auto mb-3 flex items-center justify-center">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              </div>
+              <div class="font-display font-bold">Bole, Addis Ababa HQ</div>
+              <div class="text-xs text-gray-300 mt-1">9.0054° N, 38.7636° E</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-slatearch text-gray-300 border-t-4 border-highland">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 md:grid-cols-4 gap-10">
+      <div class="md:col-span-2">
+        <div class="font-display font-bold text-white text-xl uppercase tracking-tight mb-3">Girma Tesfaye Construction</div>
+        <p class="text-sm text-gray-400 max-w-md leading-relaxed">
+          Delivering Grade-1 road networks, institutional and commercial buildings, and climate-resilient urban landscapes across Ethiopia.
+        </p>
+      </div>
+      <div>
+        <div class="text-xs uppercase tracking-widest text-white font-semibold mb-4">Quick Links</div>
+        <ul class="space-y-2 text-sm">
+          <li><button onclick="navigate('about')" class="hover:text-terracotta transition">About Us</button></li>
+          <li><button onclick="navigate('history')" class="hover:text-terracotta transition">History & Archive</button></li>
+          <li><button onclick="navigate('services')" class="hover:text-terracotta transition">Services</button></li>
+          <li><button onclick="navigate('projects')" class="hover:text-terracotta transition">Projects</button></li>
+          <li><button onclick="navigate('careers')" class="hover:text-terracotta transition">Careers & News</button></li>
+        </ul>
+      </div>
+      <div>
+        <div class="text-xs uppercase tracking-widest text-white font-semibold mb-4">Connect</div>
+        <ul class="space-y-2 text-sm">
+          <li>Addis Ababa, Ethiopia</li>
+          <li>+251 11 618 0000</li>
+          <li>tenders@girmatesfaye.com</li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-white/10 py-5 text-center text-xs text-gray-500">
+      © 2026 Girma Tesfaye Construction Company. All Rights Reserved.
+    </div>
+  </footer>
+
+  <!-- FLOATING WHATSAPP / TELEGRAM BUTTON (Essential for Ethiopia UX) -->
+  <div class="fixed bottom-6 right-6 z-50 flex flex-col gap-3">
+    <a href="https://t.me/" target="_blank" rel="noopener noreferrer" aria-label="Telegram" class="w-12 h-12 bg-[#229ED9] hover:scale-105 text-white rounded-[2px] shadow-lg flex items-center justify-center transition" title="Chat on Telegram">
+      <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.295-.6.295-.002 0-.003 0-.005 0l.213-3.054 5.56-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.64-.203-.658-.64.135-.954l11.566-4.458c.538-.196 1.006.128.832.941z"/></svg>
+    </a>
+    <a href="https://wa.me/251911204500" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="w-12 h-12 bg-[#25D366] hover:scale-105 text-white rounded-[2px] shadow-lg flex items-center justify-center transition" title="Chat on WhatsApp">
+      <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+    </a>
+  </div>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // ==========================================
+    // 1. PROJECT DATA
+    // ==========================================
+    const projectsData = [
+      {
+        id: 'addis-condo-road',
+        title: 'Addis Ababa City Administration Condominium Compound Asphalt Road, Pavement Construction and Landscaping and Greenery Work',
+        category: 'road',
+        categoryLabel: 'Road Construction',
+        location: 'Addis Ababa, Ethiopia',
+        year: '2025',
+        status: 'Completed',
+        client: 'Addis Ababa City Administration',
+        scale: 'Condominium Compound Infrastructure',
+        color: 'from-[#1E242B] to-[#3A434D]',
+        challenge: 'Black cotton soil conditions and heavy resident traffic required durable sub-base stabilization and coordinated drainage alongside green spaces.',
+        solution: 'Delivered complete asphalt road paving, pedestrian walkways, storm drainage culverts, and integrated landscaping and greenery works.'
+      },
+      {
+        id: 'rift-valley-campus',
+        title: 'Rift Valley University College Campuses Construction in Addis Ababa',
+        category: 'building',
+        categoryLabel: 'Building Construction',
+        location: 'Addis Ababa',
+        year: '2026',
+        status: 'Ongoing',
+        client: 'Rift Valley University',
+        scale: 'Multi-Campus Academic Buildings',
+        color: 'from-[#8C4A27] to-[#C86D3B]',
+        challenge: 'Confined urban footprints requiring deep shoring excavation and strict structural safety compliance without disrupting academic schedules.',
+        solution: 'Constructed reinforced concrete academic blocks with modern lecture halls, administrative wings, and open-plan interior flexibility.'
+      },
+      {
+        id: 'arbaminch-town',
+        title: 'Arbaminch Town Development Work',
+        category: 'greenery',
+        categoryLabel: 'Landscaping & Greenery',
+        location: 'Arbaminch',
+        year: '2025',
+        status: 'Completed',
+        client: 'Arbaminch Town Administration',
+        scale: 'Lakefront Resort & Town Corridor',
+        color: 'from-[#1E3F2F] to-[#2E5A44]',
+        coverImage: 'PHOTO-2026-10-01-07-28-22_1.jpg',
+        gallery: [
+          'PHOTO-2026-10-01-07-24-36.jpg',
+          'PHOTO-2026-10-01-07-24-39.jpg',
+          'PHOTO-2026-10-01-07-24-39_2.jpg',
+          'PHOTO-2026-10-01-07-24-44.jpg',
+          'PHOTO-2026-10-01-07-24-44_2.jpg',
+          'PHOTO-2026-10-01-07-28-15.jpg',
+          'PHOTO-2026-10-01-07-28-16.jpg',
+          'PHOTO-2026-10-01-07-28-16_2.jpg',
+          'PHOTO-2026-10-01-07-28-17.jpg',
+          'PHOTO-2026-10-01-07-28-22.jpg',
+          'PHOTO-2026-10-01-07-28-22_1.jpg',
+          'PHOTO-2026-10-01-07-28-22_1_2.jpg',
+          'PHOTO-2026-10-01-07-28-23.jpg',
+          'PHOTO-2026-10-01-07-28-23_2.jpg'
+        ],
+        challenge: 'Developing lakefront hospitality structures, grand entryways, and expansive parklands while preserving Arbaminch’s natural mountain-and-lake beauty.',
+        solution: 'Executed iconic elevated lakefront viewing tower, architectural conference resort entrance, water fountains, curved-roof villas, stone pathways, and lush green landscaping.'
+      },
+      {
+        id: 'hallala-kella-resort',
+        title: 'Hallala Kella Resort Construction and Landscaping',
+        category: 'greenery',
+        categoryLabel: 'Landscaping & Greenery',
+        location: 'Southern Ethiopia',
+        year: '2024',
+        status: 'Completed',
+        client: 'Public / Tourism Development',
+        scale: 'Resort & Eco-Landscaping',
+        color: 'from-[#2A323B] to-[#4A5568]',
+        challenge: 'Blending modern hospitality structures seamlessly into rugged highland terrain with minimal ecological disturbance.',
+        solution: 'Constructed resort facilities paired with terraced stone pathways, native vegetation restoration, and sustainable drainage.'
+      },
+      {
+        id: 'meskel-square-excavation',
+        title: 'Addis Ababa City Meskel Square Renovation and Modern Parking Development Excavation Work',
+        category: 'road',
+        categoryLabel: 'Road Construction',
+        location: 'Addis Ababa',
+        year: '2025',
+        status: 'Completed',
+        client: 'Addis Ababa City Administration',
+        scale: 'Major Urban Plaza & Underground Parking',
+        color: 'from-[#5B3A29] to-[#9C522A]',
+        challenge: 'High-volume mass excavation in the historic heart of Addis Ababa surrounded by active city traffic and underground utilities.',
+        solution: 'Mobilized heavy excavators and dump truck fleet on coordinated shifts to complete precision excavation for the modern underground parking facility.'
+      },
+      {
+        id: 'entoto-gateway',
+        title: 'Entoto Foothills Green Gateway',
+        category: 'greenery',
+        categoryLabel: 'Landscaping & Greenery',
+        location: 'Addis Ababa',
+        year: '2026',
+        status: 'Ongoing',
+        client: 'Addis Ababa Greening Agency',
+        scale: '9.4 Hectares',
+        color: 'from-[#244736] to-[#3B7257]',
+        challenge: 'Steep hillside slopes prone to seasonal soil runoff and erosion.',
+        solution: 'Terraced gabion retaining walls blended with indigenous grasses, cycling trails, and rainwater harvesting ponds.'
+      },
+      {
+        id: 'ethiopian-airlines-landscaping',
+        title: 'Ethiopian Airlines Landscaping and Greenery Work, Including Cloud Nine Lounge Area Improvement',
+        category: 'greenery',
+        categoryLabel: 'Landscaping & Greenery',
+        location: 'Addis Ababa (Bole International Airport)',
+        year: '2025',
+        status: 'Completed',
+        client: 'Ethiopian Airlines',
+        scale: 'Airport Grounds & Cloud Nine Lounge',
+        color: 'from-[#1B3B2B] to-[#3A6B4C]',
+        challenge: 'Upgrading high-visibility aviation grounds and the premier Cloud Nine Lounge exterior while adhering to strict airport security and zero-disruption operational protocols.',
+        solution: 'Executed refined ornamental landscaping, indoor-outdoor greenery enhancements, precision hardscaping, and sustainable irrigation systems tailored for international hospitality standards.'
+      }
+    ];
+
+    // ==========================================
+    // 2. RENDER PROJECT CARDS
+    // ==========================================
+    function createProjectCard(p) {
+      const tagColor = p.category === 'greenery' ? 'bg-highland' : p.category === 'building' ? 'bg-terracotta' : 'bg-slatearch';
+      const bgStyle = p.coverImage
+        ? `style="background-image: linear-gradient(to bottom, rgba(22,40,32,0.55), rgba(22,40,32,0.75)), url('${p.coverImage}'); background-size: cover; background-position: center;"`
+        : '';
+      return `
+        <div onclick="openCaseStudy('${p.id}')" class="bg-white border border-hairline rounded-[2px] overflow-hidden arch-card cursor-pointer group flex flex-col">
+          <div class="h-48 ${p.coverImage ? '' : 'bg-gradient-to-br ' + p.color} relative p-5 flex flex-col justify-between" ${bgStyle}>
+            <div class="flex items-center justify-between">
+              <span class="${tagColor} text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-[2px]">${p.categoryLabel}</span>
+              <span class="bg-black/30 backdrop-blur-sm text-white text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-[2px]">${p.status}</span>
+            </div>
+            <div class="text-white/90 font-display text-xs uppercase tracking-widest flex items-center gap-1.5">
+              <span>${p.location}</span> · <span>${p.year}</span>
+            </div>
+          </div>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 class="font-display text-lg font-bold text-slatearch group-hover:text-terracotta transition mb-2">${p.title}</h3>
+              <p class="text-xs text-gray-500 uppercase tracking-wider">Scale: <span class="text-slatearch font-semibold">${p.scale}</span></p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-hairline text-xs font-bold uppercase tracking-wider text-slatearch group-hover:text-terracotta flex items-center justify-between">
+              <span>View Case Study</span>
+              <span>→</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function filterHomeProjects(cat, btn) {
+      document.querySelectorAll('.home-filter-btn').forEach(b => {
+        b.className = 'home-filter-btn px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded-[2px] border border-hairline text-slatearch hover:border-slatearch transition';
+      });
+      if (btn) btn.className = 'home-filter-btn px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded-[2px] bg-slatearch text-white transition';
+
+      const list = cat === 'all' ? projectsData.slice(0, 3) : projectsData.filter(p => p.category === cat);
+      document.getElementById('home-projects-grid').innerHTML = list.map(createProjectCard).join('');
+    }
+
+    function filterAllProjects(filter, btn) {
+      document.querySelectorAll('.all-filter-btn').forEach(b => {
+        b.className = 'all-filter-btn px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded-[2px] border border-hairline text-slatearch hover:border-slatearch transition';
+      });
+      if (btn) btn.className = 'all-filter-btn px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded-[2px] bg-slatearch text-white transition';
+
+      const list = filter === 'all'
+        ? projectsData
+        : projectsData.filter(p => p.category === filter || p.status === filter);
+      document.getElementById('all-projects-grid').innerHTML = list.map(createProjectCard).join('');
+    }
+
+    function openCaseStudy(id) {
+      const p = projectsData.find(x => x.id === id) || projectsData[0];
+      document.getElementById('cs-badge').textContent = p.categoryLabel;
+      document.getElementById('cs-status').textContent = p.status;
+      document.getElementById('cs-title').textContent = p.title;
+      document.getElementById('cs-client').textContent = p.client;
+      document.getElementById('cs-location').textContent = p.location;
+      document.getElementById('cs-year').textContent = p.year;
+      document.getElementById('cs-scale').textContent = p.scale;
+      document.getElementById('cs-challenge').textContent = p.challenge;
+      document.getElementById('cs-solution').textContent = p.solution;
+
+      // Render project photo gallery if images exist
+      const gallerySection = document.getElementById('cs-gallery-section');
+      const galleryGrid = document.getElementById('cs-gallery-grid');
+      if (p.gallery && p.gallery.length > 0) {
+        galleryGrid.innerHTML = p.gallery.map(img => `
+          <div class="overflow-hidden rounded-[2px] border border-hairline bg-offwhite aspect-[4/3]">
+            <img src="${img}" alt="${p.title}" loading="lazy"
+                 onerror="this.onerror=null; this.src='https://placehold.co/600x450/162820/FFFFFF?text=Arbaminch+Development';"
+                 class="w-full h-full object-cover hover:scale-105 transition duration-500" />
+          </div>
+        `).join('');
+        gallerySection.classList.remove('hidden');
+      } else {
+        gallerySection.classList.add('hidden');
+        galleryGrid.innerHTML = '';
+      }
+
+      navigate('case-study');
+    }
+
+    // ==========================================
+    // 3. SPA NAVIGATION
+    // ==========================================
+    function navigate(pageId) {
+      document.querySelectorAll('.page-view').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById('page-' + pageId);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-link').forEach(link => {
+        if (link.dataset.page === pageId) {
+          link.classList.add('border-terracotta', 'text-terracotta');
+          link.classList.remove('border-transparent');
+        } else {
+          link.classList.remove('border-terracotta', 'text-terracotta');
+          link.classList.add('border-transparent');
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    // ==========================================
+    // 4. BILINGUAL SUPPORT (EN | አማ)
+    // ==========================================
+    const translations = {
+      en: {
+        top_grade: 'Grade-1 Civil & General Contractor · Addis Ababa, Ethiopia',
+        brand_sub: 'Construction Company',
+        nav_home: 'Home',
+        nav_about: 'About Us',
+        nav_history: 'History & Archive',
+        nav_services: 'Services',
+        nav_projects: 'Projects',
+        nav_careers: 'Careers & News',
+        nav_cta: 'Request a Quote',
+        hero_badge: 'Civil Engineering · Infrastructure · Sustainability',
+        hero_title: 'Building Ethiopia’s Infrastructure. Shaping Sustainable Spaces.',
+        hero_desc: 'Girma Tesfaye Construction Company delivers Grade-1 road networks, institutional and commercial buildings, and climate-resilient urban landscapes across Ethiopia.',
+        hero_cta_primary: 'View Our Projects',
+        hero_cta_secondary: 'Request a Quote / Tender',
+        metric_years: 'Years in Operation',
+        metric_projects: 'Completed Projects',
+        metric_roads: 'Kilometers of Road Built',
+        metric_green: 'Square Meters Landscaped',
+        services_eyebrow: 'Core Pillars',
+        services_title: 'Integrated Civil & Environmental Engineering',
+        svc_road_title: 'Road Construction',
+        svc_build_title: 'Building Construction',
+        svc_green_title: 'Landscaping & Greenery'
+      },
+      am: {
+        top_grade: 'ደረጃ-1 ጠቅላላ ስራ ተቋራጭ · አዲስ አበባ፣ ኢትዮጵያ',
+        brand_sub: 'ኮንስትራክሽን ኩባንያ',
+        nav_home: 'መነሻ',
+        nav_about: 'ስለ እኛ',
+        nav_history: 'ታሪክና ማህደር',
+        nav_services: 'አገልግሎቶች',
+        nav_projects: 'ፕሮጀክቶች',
+        nav_careers: 'ክፍት ስራዎችና ዜና',
+        nav_cta: 'ዋጋ ይጠይቁ',
+        hero_badge: 'ሲቪል ምህንድስና · መሰረተ ልማት · ዘላቂ ልማት',
+        hero_title: 'የኢትዮጵያን መሰረተ ልማት እንገነባለን። ዘላቂ ቦታዎችን እንቀርጻለን።',
+        hero_desc: 'ግርማ ተስፋዬ ኮንስትራክሽን ኩባንያ ደረጃ-1 የመንገድ መሰረተ ልማቶችን፣ የንግድና የመንግስት ህንጻዎችን እና አረንጓዴ የከተማ መናፈሻዎችን በመላው ኢትዮጵያ ይገነባል።',
+        hero_cta_primary: 'ፕሮጀክቶቻችንን ይመልከቱ',
+        hero_cta_secondary: 'ዋጋ ወይም ጨረታ ይጠይቁ',
+        metric_years: 'የስራ ዓመታት',
+        metric_projects: 'የተጠናቀቁ ፕሮጀክቶች',
+        metric_roads: 'የተገነቡ መንገዶች (ኪ.ሜ)',
+        metric_green: 'የለማ አረንጓዴ ቦታ (ካ.ሜ)',
+        services_eyebrow: 'ዋና ዋና ዘርፎች',
+        services_title: 'የተቀናጀ የሲቪልና የአካባቢ ምህንድስና',
+        svc_road_title: 'የመንገድ ግንባታ',
+        svc_build_title: 'የህንጻ ግንባታ',
+        svc_green_title: 'አረንጓዴ ልማትና መናፈሻ'
+      }
+    };
+
+    function setLanguage(lang) {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.dataset.i18n;
+        if (translations[lang][key]) el.textContent = translations[lang][key];
+      });
+      document.getElementById('lang-en').className = lang === 'en'
+        ? 'px-2.5 py-0.5 text-[11px] font-semibold bg-terracotta text-white transition'
+        : 'px-2.5 py-0.5 text-[11px] font-semibold bg-transparent text-gray-300 hover:text-white transition';
+      document.getElementById('lang-am').className = lang === 'am'
+        ? 'px-2.5 py-0.5 text-[11px] font-semibold bg-terracotta text-white transition'
+        : 'px-2.5 py-0.5 text-[11px] font-semibold bg-transparent text-gray-300 hover:text-white transition';
+    }
+
+    // ==========================================
+    // 5. FORM HANDLERS
+    // ==========================================
+    function updateFileLabel(input) {
+      if (input.files && input.files[0]) {
+        document.getElementById('file-label').textContent = 'Attached: ' + input.files[0].name;
+      }
+    }
+
+    function handleQuoteSubmit(e) {
+      e.preventDefault();
+      document.getElementById('form-success').classList.remove('hidden');
+      e.target.reset();
+      document.getElementById('file-label').textContent = 'Click to attach PDF, Excel BOQ, or DWG files';
+    }
+
+    // ==========================================
+    // 6. BEFORE & AFTER SLIDER
+    // ==========================================
+    function initBeforeAfter() {
+      const container = document.getElementById('ba-slider');
+      const beforeLayer = document.getElementById('ba-before-layer');
+      const handle = document.getElementById('ba-handle');
+      if (!container) return;
+
+      let dragging = false;
+      function updatePosition(clientX) {
+        const rect = container.getBoundingClientRect();
+        let x = Math.max(0, Math.min(clientX - rect.left, rect.width));
+        const percent = (x / rect.width) * 100;
+        beforeLayer.style.width = percent + '%';
+        handle.style.left = percent + '%';
+      }
+
+      handle.addEventListener('mousedown', () => dragging = true);
+      window.addEventListener('mouseup', () => dragging = false);
+      window.addEventListener('mousemove', e => { if (dragging) updatePosition(e.clientX); });
+
+      handle.addEventListener('touchstart', () => dragging = true, { passive: true });
+      window.addEventListener('touchend', () => dragging = false);
+      window.addEventListener('touchmove', e => {
+        if (dragging && e.touches[0]) updatePosition(e.touches[0].clientX);
+      }, { passive: true });
+    }
+
+    // ==========================================
+    // 7. ANIMATED METRIC COUNTERS
+    // ==========================================
+    function initCounters() {
+      const counters = document.querySelectorAll('.counter');
+      counters.forEach(counter => {
+        const target = +counter.dataset.target;
+        let current = 0;
+        const step = Math.max(1, Math.ceil(target / 40));
+        const timer = setInterval(() => {
+          current += step;
+          if (current >= target) {
+            counter.textContent = target;
+            clearInterval(timer);
+          } else {
+            counter.textContent = current;
+          }
+        }, 30);
+      });
+    }
+
+    // ==========================================
+    // 8. THREE.JS 3D ARCHITECTURAL HERO SCENE
+    // ==========================================
+    function initThreeHero() {
+      const canvas = document.getElementById('hero-canvas');
+      if (!canvas || typeof THREE === 'undefined') return;
+
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x1E242B, 0.032);
+
+      const camera = new THREE.PerspectiveCamera(45, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
+      camera.position.set(14, 11, 18);
+      camera.lookAt(0, 1, 0);
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+
+      // Lighting
+      const ambient = new THREE.AmbientLight(0xffffff, 0.55);
+      scene.add(ambient);
+
+      const dirLight = new THREE.DirectionalLight(0xFFD6B0, 1.1);
+      dirLight.position.set(15, 25, 10);
+      scene.add(dirLight);
+
+      const greenLight = new THREE.PointLight(0x2E5A44, 1.2, 40);
+      greenLight.position.set(-10, 6, 8);
+      scene.add(greenLight);
+
+      // Group for mouse rotation
+      const worldGroup = new THREE.Group();
+      scene.add(worldGroup);
+
+      // Blueprint Ground Grid
+      const gridHelper = new THREE.GridHelper(46, 46, 0xC86D3B, 0x2F3944);
+      gridHelper.position.y = -0.02;
+      worldGroup.add(gridHelper);
+
+      // Modern Architectural Towers (Buildings Pillar)
+      const buildingMat = new THREE.MeshStandardMaterial({
+        color: 0x2A323B,
+        roughness: 0.45,
+        metalness: 0.35
+      });
+      const accentMat = new THREE.MeshStandardMaterial({
+        color: 0xC86D3B,
+        roughness: 0.4,
+        metalness: 0.25
+      });
+      const greenMat = new THREE.MeshStandardMaterial({
+        color: 0x2E5A44,
+        roughness: 0.65,
+        metalness: 0.1
+      });
+
+      const towers = [
+        { x: 4, z: -2, w: 2.6, d: 2.6, h: 9.5, mat: buildingMat },
+        { x: 7.2, z: -1, w: 2.2, d: 2.2, h: 6.2, mat: accentMat },
+        { x: 3, z: 2.2, w: 2.4, d: 2.4, h: 5.0, mat: buildingMat },
+        { x: 6.5, z: 3.0, w: 2.0, d: 2.0, h: 3.6, mat: greenMat },
+        { x: -1, z: -4, w: 3.2, d: 2.0, h: 4.5, mat: buildingMat },
+        { x: 0.5, z: 4.5, w: 1.8, d: 1.8, h: 2.6, mat: accentMat }
+      ];
+
+      towers.forEach(t => {
+        const geo = new THREE.BoxGeometry(t.w, t.h, t.d);
+        const mesh = new THREE.Mesh(geo, t.mat);
+        mesh.position.set(t.x, t.h / 2, t.z);
+        worldGroup.add(mesh);
+
+        // Subtle wireframe edges
+        const edges = new THREE.EdgesGeometry(geo);
+        const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18 }));
+        line.position.copy(mesh.position);
+        worldGroup.add(line);
+      });
+
+      // Elevated Road Ribbon (Roads Pillar)
+      const roadGeo = new THREE.BoxGeometry(36, 0.25, 2.2);
+      const roadMat = new THREE.MeshStandardMaterial({ color: 0x161B20, roughness: 0.9 });
+      const road = new THREE.Mesh(roadGeo, roadMat);
+      road.position.set(2, 0.15, 0.5);
+      road.rotation.y = 0.25;
+      worldGroup.add(road);
+
+      // Subtle floating terracotta dashes on road
+      for (let i = -12; i <= 14; i += 3.5) {
+        const dash = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.28, 0.12), accentMat);
+        dash.position.set(i, 0.18, 0.5);
+        road.add(dash);
+      }
+
+      // Mouse parallax tracking
+      let mouseX = 0;
+      let mouseY = 0;
+      window.addEventListener('mousemove', e => {
+        mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+        mouseY = (e.clientY / window.innerHeight) * 2 - 1;
+      });
+
+      // Resize handler
+      window.addEventListener('resize', () => {
+        const w = canvas.parentElement.clientWidth;
+        const h = canvas.parentElement.clientHeight;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      });
+
+      function animate() {
+        requestAnimationFrame(animate);
+        worldGroup.rotation.y += (mouseX * 0.25 - worldGroup.rotation.y) * 0.03;
+        worldGroup.rotation.x += (mouseY * 0.08 - worldGroup.rotation.x) * 0.03;
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+
+    // Initialize everything on load
+    window.onload = function () {
+      filterHomeProjects('all', document.querySelector('.home-filter-btn'));
+      filterAllProjects('all', document.querySelector('.all-filter-btn'));
+      initCounters();
+      initBeforeAfter();
+      initThreeHero();
+    };
+  </script>
+</body>
+</html>
